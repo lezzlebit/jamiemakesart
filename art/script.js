@@ -23,7 +23,7 @@ function upscale() {
   resX = parseInt(document.getElementById("resolution").innerText.split("x")[1].split("(")[0]);
 
   if (document.getElementById('main').style.height == 'auto') {
-    document.getElementById('main').style.cssText = 'height: 80vh; cursor:zoom-in;';
+    document.getElementById('main').style.cssText = 'height: 60vh; cursor:zoom-in;';
   } else {
     if (window.innerWidth >= resX) {
       document.getElementById('main').style.cssText = 'height: auto; cursor:zoom-out;';
@@ -55,7 +55,7 @@ document.getElementById("show").style.display = "";
   }
 
 
-  imageToSet.style.cssText = 'height: 80vh; width: auto; cursor:zoom-in;';
+  imageToSet.style.cssText = 'height: 60vh; width: auto; cursor:zoom-in;';
 
   if (window.innerWidth < 800) {
     imageToSet.style.cssText = 'width: 100%; cursor:default;';

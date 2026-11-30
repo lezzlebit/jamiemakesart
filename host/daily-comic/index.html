@@ -3,7 +3,14 @@
 		<title>Hello from Halo Head</title>
 	</head>
 	<body>
-		<div id="previous-days" class="days-container"></div>
+		<p class="disclaimer">An unofficial daily display for the comic <a href="https://halo-head.com/" style="color:white">Hello from Halo Head</a></p>
+		<div id="previous-days" class="horizontal-box"></div>
+		<div class="horizontal-box">
+			
+			<p id="info-date-display" class="info">Nov 15, 2026</p>
+			<a id="display-switcher" class="page-button" onclick="toggle_page_view()" style="width:auto;">Double Page</a>
+		</div>
+		
 		<div id="comics-container" class="comics-container">
 		</div>
 	</body>
@@ -11,27 +18,52 @@
 
 <style>
 	@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
-	.days-container {
+
+	.disclaimer {
+		opacity: 25%;
+		font-size: smaller;
+	}
+
+	.horizontal-box {
 		display: flex;
+		vertical-align: middle;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: center;
+		margin-bottom: 10px;
 	}
 
 	.future-page-button {
+		width: 40px;
 		color: #d6b5ff62;
 		display: block;
 		margin: 2px;
 		padding: 4px;
 	}
 
+	.info {
+		text-align: left;
+		margin: 15px;
+	}
+
 	.page-button {
+		width: 40px;
 		color: #d6b5ff;
 		padding: 4px;
 		display: block;
 		margin: 2px;
 		cursor: pointer;
-		border-radius: 45px;
+		border-radius: 15px;
+	}
+
+	.nav {
+		color: white;
+		padding: 10px;
+	}
+
+
+	.page-nav-button:hover {
+		outline: 1px solid #d6b5ff;
 	}
 
 	.page-button:hover {
@@ -52,8 +84,11 @@
 		outline: 2px solid white;
 	}
 
+	.today:hover {
+		outline: 3px solid white;
+	}
+
 	body {
-		margin: 3em;
 		font-family: "Nunito", sans-serif;
 		color: white;
 		background: url("https://halo-head.com/theme-assets/BG-night-ground.png") bottom/100vw 120px no-repeat fixed, url("https://halo-head.com/theme-assets/BG-night-cloud.png") top/100vw 45vw no-repeat fixed, top/100vw 45vw no-repeat fixed #2858ae;;
@@ -63,7 +98,14 @@
 	img {
 		align-self: flex-start;
 		display: block;
-		margin: 25px;
+	}
+
+	.comic-image {
+		margin: 5px;
+	}
+
+	.doubled {
+		width: 45%;
 	}
 
 	@media all and (max-width:1400px) {
@@ -77,6 +119,11 @@
 <script>
 	
 	start_date = 1794747600
+
+	var date_page_size = 28
+	var pages_per_day = 2
+
+	var double_pages = false
 
 
 	//https://stackoverflow.com/questions/2627473/how-to-calculate-the-number-of-days-between-two-dates
@@ -97,6 +144,7 @@
 
 
 	const formatter = new Intl.DateTimeFormat('en', { month: 'short' , "day":"numeric"});
+	const fancy_formatter = new Intl.DateTimeFormat('en', {"weekday":"long",  month: 'long' , "day":"numeric", "year": "numeric"});
 	
 	function display_date(date) {
 		return date.getUTCMonth().toString() + "/" + date.getDay().toString()
@@ -104,65 +152,132 @@
 
 	
 	
-
+	
 
 	date_conversion = parseInt(start_date.toString() + "000")
 	const oneDay = 24 * 60 * 60 * 1000;
-	var date = new Date(date_conversion);
+	var beginning_date = new Date(date_conversion);
 	var now = new Date(Date.now())
 
-	current_day = DaysBetween(date, now) + 1
+	current_day = DaysBetween(beginning_date, now) + 1
+	selected_day = current_day-1
 	
 
-	console.log(date.toDateString())
+	console.log(beginning_date.toDateString())
 
 	
-	var pages_per_day = 2
+	
 
 	total_days = 600 / pages_per_day
 
+	current_date_page = Math.floor(current_day / date_page_size)
+	console.log(current_date_page)
 	
-	days_container = document.getElementById("previous-days")
-	for (let i = 0; i < total_days; i++) {
+	function load_day_page(day_page) {
 
-		new_day = new Date()
-		new_day.setDate(date.getDate() + i)
+		days_container = document.getElementById("previous-days")
+		days_container.innerHTML = ""
+		if (day_page > 0) days_container.innerHTML += '<a id="-1" class="page-button nav" onclick="prev_dates()">Prev</a>'
 
-		suffix = ""
+		var current_page_start = day_page * date_page_size
 
-		if (i < current_day) {
-			days_container.innerHTML += '<a id="' + i + '" class="page-button" onclick="load_day(' + i + ')">' + formatter.format(new_day) + '</a>'
-		} else {
-			max_forward_date = 3
-			if (i - current_day < max_forward_date) {
-				if (i - current_day == max_forward_date - 1) suffix = " ..."
-				days_container.innerHTML += '<a id="' + i + '" class="future-page-button">' + formatter.format(new_day) + suffix + '</a>'
+		for (let i = current_page_start; i < current_page_start + date_page_size; i++) {
+
+			new_day = new Date()
+			new_day.setDate(beginning_date.getDate() + i)
+
+			suffix = ""
+
+			if (i < current_day) {
+				days_container.innerHTML += '<a id="' + i + '" class="page-button" onclick="load_day(' + i + ')">' + formatter.format(new_day) + '</a>'
+			} else {
+				days_container.innerHTML += '<a id="' + i + '" class="future-page-button">' + formatter.format(new_day) + '</a>'
+				
 			}
-			
+
 		}
-		
+		days_container.innerHTML += '<a id="-1" class="page-button nav" onclick="next_dates()">Next</a>'
+		highlight_button()
+	}
+
+	load_day_page(current_date_page)
+
+
+	function next_dates() {
+		current_date_page += 1
+		load_day_page(current_date_page)
+	}
+	function prev_dates() {
+		current_date_page -= 1
+		load_day_page(current_date_page)
 	}
 
 
 	function load_day(day) {
 
-		buttons = document.getElementsByClassName("page-button")
-		for (let i = 0; i < buttons.length; i++) {
-			buttons[i].classList.remove("today")
-			if (buttons[i].id == day) {
-				buttons[i].classList.add("today")
-			}
-		}
+		selected_day = day
+		highlight_button()
 		
 		comics_container = document.getElementById("comics-container")
 		comics_container.innerHTML = ""
 		current_page = day * pages_per_day
 
+		
 		for (let i = pages_per_day; i > 0; i -= 1) {
 			selected_page = (current_page+pages_per_day) - i
-			comics_container.innerHTML += '<img src="' + comics[selected_page] + '">'
+			comics_container.innerHTML += '<img class="comic-image" src="' + comics[selected_page] + '">'
+		}
+		var beginning_page_number = (day * pages_per_day) + 1
+		var ending_page_number = beginning_page_number + (pages_per_day) - 1
+
+		selected_new_day = new Date()
+		selected_new_day.setDate(beginning_date.getDate() + day)
+		document.getElementById("info-date-display").innerHTML = fancy_formatter.format(selected_new_day) + "<br>Pages " + beginning_page_number.toString() + "-" + ending_page_number.toString()
+
+		set_page_view(double_pages)
+
+	}
+
+	function toggle_page_view() {
+		double_pages = !double_pages
+		set_page_view(double_pages)
+	}
+
+	function set_page_view(is_doubled) {
+
+		display_switcher = document.getElementById("display-switcher")
+		if (is_doubled) {
+			display_switcher.classList = ["page-button nav today"]
+			display_switcher.innerHTML = "Double Page On"
+
+			images = document.getElementsByClassName("comic-image")
+			console.log(images)
+			for (let i = 0; i < images.length; i++) {
+				images[i].classList = ["comic-image doubled"]
+			}
+
+		} else {
+			display_switcher.classList = ["page-button nav"]
+			display_switcher.innerHTML = "Double Page Off"
+
+
+			images = document.getElementsByClassName("doubled")
+			for (let i = 0; i < images.length; i++) {
+				images[i].classList = ["comic-image"]
+			}
 		}
 
+
+	}
+
+	function highlight_button() {
+		buttons = document.getElementsByClassName("page-button")
+		for (let i = 0; i < buttons.length; i++) {
+			buttons[i].classList.remove("today")
+			if (buttons[i].id == selected_day) {
+				buttons[i].classList.add("today")
+			}
+		}
 	}
 
 	load_day(current_day-1)
