@@ -274,9 +274,11 @@
 	function highlight_button() {
 		buttons = document.getElementsByClassName("page-button")
 		for (let i = 0; i < buttons.length; i++) {
-			buttons[i].classList.remove("today")
-			if (buttons[i].id == selected_day) {
-				buttons[i].classList.add("today")
+			if (!isNaN(buttons[i].id)) {
+				buttons[i].classList.remove("today")
+				if (buttons[i].id == selected_day) {
+					buttons[i].classList.add("today")
+				}
 			}
 		}
 	}
