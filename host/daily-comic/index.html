@@ -120,7 +120,7 @@
 	
 	start_date = 1794747600
 
-	var date_page_size = 28
+	var date_page_size = 14
 	var pages_per_day = 2
 
 	var double_pages = false
@@ -147,7 +147,7 @@
 	const fancy_formatter = new Intl.DateTimeFormat('en', {"weekday":"long",  month: 'long' , "day":"numeric", "year": "numeric"});
 	
 	function display_date(date) {
-		return date.getUTCMonth().toString() + "/" + date.getDay().toString()
+		return formatter.format(date)
 	}
 
 	
@@ -163,7 +163,6 @@
 	selected_day = current_day-1
 	
 
-	console.log(beginning_date.toDateString())
 
 	
 	
@@ -171,7 +170,6 @@
 	total_days = 600 / pages_per_day
 
 	current_date_page = Math.floor(current_day / date_page_size)
-	console.log(current_date_page)
 	
 	function load_day_page(day_page) {
 
@@ -183,8 +181,8 @@
 
 		for (let i = current_page_start; i < current_page_start + date_page_size; i++) {
 
-			new_day = new Date()
-			new_day.setDate(beginning_date.getDate() + i)
+			new_day = new Date(beginning_date)
+			new_day.setDate(new_day.getDate() + i)
 
 			suffix = ""
 
@@ -201,6 +199,10 @@
 	}
 
 	load_day_page(current_date_page)
+
+	
+	console.log(display_date(new Date(beginning_date)))
+
 
 
 	function next_dates() {
@@ -230,8 +232,8 @@
 		var beginning_page_number = (day * pages_per_day) + 1
 		var ending_page_number = beginning_page_number + (pages_per_day) - 1
 
-		selected_new_day = new Date()
-		selected_new_day.setDate(beginning_date.getDate() + day)
+		selected_new_day = new Date(beginning_date)
+		selected_new_day.setDate(selected_new_day.getDate() + day)
 		document.getElementById("info-date-display").innerHTML = fancy_formatter.format(selected_new_day) + "<br>Pages " + beginning_page_number.toString() + "-" + ending_page_number.toString()
 
 		set_page_view(double_pages)
@@ -251,7 +253,6 @@
 			display_switcher.innerHTML = "Double Page On"
 
 			images = document.getElementsByClassName("comic-image")
-			console.log(images)
 			for (let i = 0; i < images.length; i++) {
 				images[i].classList = ["comic-image doubled"]
 			}
